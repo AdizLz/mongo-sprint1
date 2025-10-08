@@ -30,22 +30,22 @@ import java.util.Scanner;
 
 public class Main {
 
-    // El 'main' actúa como el coordinador principal
+   
     public static void main(String[] args) {
         String mongoUri = "mongodb://localhost:27017";
         Scanner consoleReader = new Scanner(System.in);
         List<Document> restaurantDocuments = new ArrayList<>();
 
-        // El bloque try-with-resources asegura que el cliente MongoDB se cierre correctamente
+        // The try-with-resources block ensures that the MongoDB client shuts down gracefully
         try (MongoClient mongoClient = MongoClients.create(mongoUri)) {
 
-            // 1. Ciclo de entrada de datos
+            // data entry
             while (shouldContinue(consoleReader)) {
                 Document newRestaurant = readRestaurantData(consoleReader);
                 restaurantDocuments.add(newRestaurant);
             }
 
-            // 2. Inserción y verificación
+            // 2. Insertion and verification
             if (!restaurantDocuments.isEmpty()) {
                 insertData(mongoClient, restaurantDocuments);
             } else {
@@ -59,13 +59,6 @@ public class Main {
         }
     }
 
-    // --- MÉTODOS DE SOPORTE PARA LA MODULARIDAD ---
-
-    /**
-     * Pide los datos de un restaurante al usuario y crea un documento MongoDB.
-     * @param reader El objeto Scanner para leer la entrada del usuario.
-     * @return Un nuevo Documento de MongoDB listo para ser insertado.
-     */
     private static Document readRestaurantData(Scanner reader) {
         System.out.println("\n--- Entering New Restaurant Details ---");
 
@@ -104,9 +97,7 @@ public class Main {
     }
 
     /**
-     * Pregunta al usuario si desea continuar el bucle de entrada de datos.
-     * @param reader El objeto Scanner.
-     * @return true si el usuario ingresa 1, false si ingresa 2.
+     * Asks the user if they want to continue the data entry loop.
      */
     private static boolean shouldContinue(Scanner reader) {
         System.out.println("-------------------------------------");
@@ -124,20 +115,19 @@ public class Main {
     }
 
     /**
-     * Conecta a la base de datos, inserta los documentos y muestra el contenido.
+     * Connect to the database, insert documents, and display the content.
      * @param client El cliente de MongoDB ya conectado.
      * @param documentsToInsert La lista de documentos a guardar.
      */
     private static void insertData(MongoClient client, List<Document> documentsToInsert) {
-        // Renombrar variables internas
         MongoDatabase challengeDB = client.getDatabase("Challenge4");
         MongoCollection<Document> restaurantCollection = challengeDB.getCollection("Restaurantes");
 
-        // Inserción
+        // Insercion
         restaurantCollection.insertMany(documentsToInsert);
         System.out.println("\nSUCCESS: " + documentsToInsert.size() + " new records added successfully.");
 
-        // Despliegue de verificación
+        // Verification deployment
         System.out.println("\n--- Current Contents of the 'Restaurantes' collection ---");
         for (Document doc : restaurantCollection.find()) {
             System.out.println(doc.toJson());
